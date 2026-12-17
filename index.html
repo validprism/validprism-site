@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ValidPrism — Shopify Tracking & ScriptTag Diagnostics</title>
+  <meta name="description" content="Surgical Shopify tracking cleanup: fix duplicate GA4/Meta pixels, conflicting GTM containers, and March 2027 asyncLoad ScriptTags safely on a backup theme.">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-hover: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .nav-btn {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .nav-btn:hover { background: rgba(16, 185, 129, 0.22); }
+    .hero { padding: 72px 0 56px; text-align: left; }
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 2.85rem); line-height: 1.18; letter-spacing: -0.03em; margin-bottom: 18px; }
+    .hero p { font-size: 1.1rem; color: var(--muted); max-width: 680px; margin-bottom: 28px; }
+    .cta {
+      display: inline-block;
+      background: var(--accent);
+      color: #06281e;
+      font-weight: 700;
+      padding: 13px 24px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.98rem;
+    }
+    .cta:hover { background: var(--accent-hover); color: #fff; }
+    .section-title { font-size: 1.35rem; margin: 48px 0 20px; color: #fff; letter-spacing: -0.02em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 10px; color: #fff; }
+    .card p { font-size: 0.93rem; color: var(--muted); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-bottom: 56px; }
+    .step-num { color: var(--accent); font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .trust-box {
+      background: linear-gradient(135deg, #111827 0%, #0f1f1c 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 14px;
+      padding: 28px;
+      margin: 40px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .trust-box h2 { font-size: 1.3rem; margin-bottom: 6px; }
+    .trust-box p { color: var(--muted); font-size: 0.95rem; max-width: 560px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="/" class="brand">Valid<span>Prism</span></a>
+      <a href="mailto:nikhil@validprism.com?subject=Shopify%20Tracking%20%26%20Script%20Audit" class="nav-btn">nikhil@validprism.com</a>
+    </header>
+
+    <section class="hero">
+      <div class="badge">Shopify Tracking &amp; ScriptTag Diagnostics</div>
+      <h1>Fix Double-Firing Pixels &amp; Legacy ScriptTags Before They Break ROAS.</h1>
+      <p>
+        Clean, surgical Shopify theme and Google Tag Manager hygiene—eliminating duplicate GA4/Meta purchase hits, conflicting paid apps, dead 404 scripts, and deprecated <code>asyncLoad</code> ScriptTags ahead of Shopify's March 1, 2027 shutdown.
+      </p>
+      <a href="mailto:nikhil@validprism.com?subject=Shopify%20Store%20Cleanup%20Inquiry" class="cta">Contact Nikhil Feethwani</a>
+    </section>
+
+    <h2 class="section-title">What We Diagnose &amp; Clean</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Duplicate Pixels &amp; Broken GTM</h3>
+        <p>Resolve double-counted GA4 / Meta Pixel purchases, multiple GTM containers firing simultaneously, and empty or 404 placeholder tags corrupting ad optimization.</p>
+      </div>
+      <div class="card">
+        <h3>2. March 2027 ScriptTag Migration</h3>
+        <p>Audit legacy <code>asyncLoad</code> scripts expiring March 1, 2027—switching supported apps to modern Theme App Embeds and migrating custom tracking into sandboxed Shopify Customer Events.</p>
+      </div>
+      <div class="card">
+        <h3>3. Dead Scripts &amp; App Conflicts</h3>
+        <p>Safely disable failing 404 scripts left by uninstalled apps and clean overlapping paid tools (e.g., duplicate email or review stacks) inside your theme code.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">Zero-Risk Delivery Process</h2>
+    <div class="steps">
+      <div class="card">
+        <div class="step-num">Step 01 • Diagnose</div>
+        <h3>Exact Network Proof</h3>
+        <p>Every issue is verified directly in browser Network payloads and raw theme source—no guesswork or bloated generic audits.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">Step 02 • Backup Theme</div>
+        <h3>Live Store Untouched</h3>
+        <p>All cleanup work is performed exclusively on an unpublished duplicate copy of your live theme using reversible Liquid comments.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">Step 03 • Verify</div>
+        <h3>Clean 1x Firing Confirmed</h3>
+        <p>We test in DevTools and Shopify Pixel Helper to verify single clean event hits and zero 404 script errors before publishing.</p>
+      </div>
+    </div>
+
+    <div class="trust-box">
+      <div>
+        <h2>Need a quick store check?</h2>
+        <p>Send your store URL for a straightforward breakdown—or hire safely via Upwork Direct Contract Escrow.</p>
+      </div>
+      <a href="mailto:nikhil@validprism.com?subject=Store%20Check%20Request" class="cta">Email nikhil@validprism.com</a>
+    </div>
+
+    <footer>
+      <div>&copy; 2026 ValidPrism &bull; Operated by Nikhil Feethwani</div>
+      <div>Direct Contact: <a href="mailto:nikhil@validprism.com">nikhil@validprism.com</a></div>
+    </footer>
+  </div>
+</body>
+</html>
